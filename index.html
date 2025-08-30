@@ -1,0 +1,264 @@
+
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Talent Arcade - Career Quest</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Press+Start+2P&display=swap');
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f4f6f8;
+      color: #1f2937;
+    }
+    .font-game {
+      font-family: 'Press Start 2P', cursive;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center p-6">
+
+  <!-- Header -->
+  <header class="w-full max-w-5xl flex justify-between items-center mb-8">
+    <h1 class="text-3xl font-bold text-blue-600">Talent Arcade</h1>
+    <nav class="space-x-4">
+      <a href="#landing" class="text-gray-600 hover:text-blue-600">Home</a>
+      <a href="#quiz" class="text-gray-600 hover:text-blue-600">Quiz</a>
+      <a href="#profile" class="text-gray-600 hover:text-blue-600">Profile</a>
+    </nav>
+  </header>
+
+  <!-- Main -->
+  <main class="w-full max-w-5xl bg-white shadow-lg rounded-2xl p-6 space-y-12">
+
+    <!-- Landing Page -->
+    <section id="landing" class="text-center space-y-6">
+      <h2 class="text-2xl font-semibold">Welcome, Adventurer!</h2>
+      <p class="text-gray-600">
+        Begin your quest to discover your career class. Take the quiz, unlock your skills, and explore real opportunities.
+      </p>
+      <button onclick="startQuest()" 
+        class="inline-block bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-full shadow-md">
+        Start Your Quest
+      </button>
+    </section>
+
+    <!-- Quiz -->
+    <section id="quiz" class="hidden space-y-6">
+      <h2 class="text-xl font-semibold text-blue-700">The Gauntlet of Personality</h2>
+      <div id="quiz-container" class="space-y-4"></div>
+    </section>
+
+    <!-- Profile -->
+    <section id="profile" class="hidden space-y-8">
+      
+      <!-- Profile Card -->
+      <div class="bg-gray-50 border rounded-xl shadow p-6 flex flex-col sm:flex-row items-center sm:items-start sm:space-x-6">
+        <img src="https://via.placeholder.com/120" alt="avatar" class="rounded-full w-28 h-28 border-4 border-blue-400" />
+        <div class="mt-4 sm:mt-0 text-center sm:text-left">
+          <h3 id="profile-name" class="text-2xl font-bold text-gray-900">Adventurer</h3>
+          <p id="profile-title" class="text-lg text-blue-700 font-semibold">Loading Class...</p>
+          <p id="profile-summary" class="text-gray-600 mt-2">Your quest results will appear here.</p>
+        </div>
+      </div>
+
+      <!-- XP Progress -->
+      <div class="bg-white border rounded-xl p-4 shadow">
+        <p class="text-sm font-medium text-gray-600 mb-2">Progress to Next Level</p>
+        <div class="w-full bg-gray-200 rounded-full h-4">
+          <div id="xp-bar" class="bg-green-500 h-4 rounded-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Skills & Achievements -->
+      <div class="grid md:grid-cols-2 gap-6">
+        <div class="bg-white border rounded-xl p-6">
+          <h4 class="text-lg font-semibold text-blue-700 mb-2">Abilities & Skills</h4>
+          <ul id="player-skills" class="list-disc pl-6 text-gray-700"></ul>
+        </div>
+        <div class="bg-white border rounded-xl p-6">
+          <h4 class="text-lg font-semibold text-blue-700 mb-2">Achievements</h4>
+          <ul id="player-achievements" class="flex flex-wrap gap-2 text-sm"></ul>
+        </div>
+      </div>
+
+      <!-- Allies -->
+      <div class="bg-gray-50 border rounded-xl p-6">
+        <h4 class="text-lg font-semibold text-blue-700 mb-4">Your Allies (Network)</h4>
+        <div id="allies-list" class="grid sm:grid-cols-2 gap-4"></div>
+      </div>
+
+      <!-- Recommended Companies -->
+      <div class="bg-white border rounded-xl p-6">
+        <h4 class="text-lg font-semibold text-blue-700 mb-4">Recommended Companies</h4>
+        <div id="recommended-companies" class="grid sm:grid-cols-2 gap-4"></div>
+      </div>
+
+      <!-- Personalized Message -->
+      <div class="bg-green-50 border-l-4 border-green-400 p-4 rounded-md">
+        <p id="personal-message" class="text-gray-700 font-medium"></p>
+      </div>
+    </section>
+  </main>
+
+  <!-- JS -->
+  <script>
+    const quizData = [
+      { q: "Do you prefer leading a team or working independently?", a: ["Leader", "Independent"] },
+      { q: "Would you rather solve technical problems or connect with people?", a: ["Technical", "People"] },
+      { q: "Do you enjoy structured planning or creative brainstorming?", a: ["Structured", "Creative"] }
+    ];
+
+    const alliesData = [
+      { name: "Aarav Mehta", class: "Mage of Marketing", avatar: "https://via.placeholder.com/80" },
+      { name: "Sophia Lee", class: "Warrior of Design", avatar: "https://via.placeholder.com/80" },
+      { name: "Rahul Verma", class: "Engineer of Code", avatar: "https://via.placeholder.com/80" },
+      { name: "Emily Carter", class: "Strategist of Sales", avatar: "https://via.placeholder.com/80" }
+    ];
+
+    const companies = {
+      Leader: [
+        { name: "Deloitte", logo: "https://logo.clearbit.com/deloitte.com" },
+        { name: "McKinsey & Company", logo: "https://logo.clearbit.com/mckinsey.com" },
+        { name: "Accenture", logo: "https://logo.clearbit.com/accenture.com" }
+      ],
+      Engineer: [
+        { name: "Google", logo: "https://logo.clearbit.com/google.com" },
+        { name: "Microsoft", logo: "https://logo.clearbit.com/microsoft.com" },
+        { name: "Infosys", logo: "https://logo.clearbit.com/infosys.com" },
+        { name: "TCS", logo: "https://logo.clearbit.com/tcs.com" }
+      ],
+      Innovator: [
+        { name: "Adobe", logo: "https://logo.clearbit.com/adobe.com" },
+        { name: "Canva", logo: "https://logo.clearbit.com/canva.com" },
+        { name: "IDEO", logo: "https://logo.clearbit.com/ideo.com" }
+      ],
+      Strategist: [
+        { name: "Bain & Company", logo: "https://logo.clearbit.com/bain.com" },
+        { name: "Boston Consulting Group", logo: "https://logo.clearbit.com/bcg.com" },
+        { name: "EY", logo: "https://logo.clearbit.com/ey.com" }
+      ]
+    };
+
+    let currentQ = 0;
+    let answers = [];
+
+    const quizSection = document.getElementById("quiz");
+    const landingSection = document.getElementById("landing");
+    const quizContainer = document.getElementById("quiz-container");
+    const profileSection = document.getElementById("profile");
+    const playerSkills = document.getElementById("player-skills");
+    const playerAchievements = document.getElementById("player-achievements");
+    const personalMessage = document.getElementById("personal-message");
+    const profileName = document.getElementById("profile-name");
+    const profileTitle = document.getElementById("profile-title");
+    const profileSummary = document.getElementById("profile-summary");
+    const xpBar = document.getElementById("xp-bar");
+    const alliesList = document.getElementById("allies-list");
+    const recContainer = document.getElementById("recommended-companies");
+
+    function startQuest() {
+      landingSection.classList.add("hidden");
+      quizSection.classList.remove("hidden");
+      currentQ = 0;
+      answers = [];
+      showQuestion();
+    }
+
+    function showQuestion() {
+      if (currentQ < quizData.length) {
+        const q = quizData[currentQ];
+        quizContainer.innerHTML = `
+          <h3 class="text-lg font-medium">${q.q}</h3>
+          <div class="space-x-4 mt-2">
+            ${q.a.map(ans => `<button onclick="chooseAnswer('${ans}')" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded">${ans}</button>`).join("")}
+          </div>
+        `;
+      } else {
+        showProfile();
+      }
+    }
+
+    function chooseAnswer(ans) {
+      answers.push(ans);
+      currentQ++;
+      showQuestion();
+    }
+
+    function showProfile() {
+      quizSection.classList.add("hidden");
+      profileSection.classList.remove("hidden");
+
+      let careerClass = "Strategist";
+      let title = "Strategic Thinker";
+      let skills = ["Critical Thinking", "Team Collaboration"];
+      let achievements = ["Quest Complete: Self Discovery"];
+      let xp = 60;
+
+      if (answers.includes("Leader")) { careerClass = "Leader"; title = "Team Leader"; skills = ["Leadership", "Decision Making"]; achievements.push("Badge: Inspiring Visionary"); xp = 80; }
+      if (answers.includes("Technical")) { careerClass = "Engineer"; title = "Problem Solver"; skills = ["Coding", "Analytical Skills"]; achievements.push("Badge: Master of Logic"); xp = 70; }
+      if (answers.includes("Creative")) { careerClass = "Innovator"; title = "Creative Designer"; skills = ["Innovation", "Design Thinking"]; achievements.push("Badge: Imagination Unleashed"); xp = 90; }
+
+      // Update profile card
+      profileName.textContent = "Adventurer " + careerClass;
+      profileTitle.textContent = title;
+      profileSummary.textContent = `You have unlocked the "${careerClass}" path, highlighting your natural strengths.`;
+
+      // Update XP progress
+      xpBar.style.width = xp + "%";
+
+      // Skills & Achievements
+      playerSkills.innerHTML = skills.map(s => `<li>${s}</li>`).join("");
+      playerAchievements.innerHTML = achievements.map(a => `<span class="bg-blue-100 text-blue-700 px-2 py-1 rounded">${a}</span>`).join("");
+
+      // Allies
+      alliesList.innerHTML = alliesData.map((a, index) => `
+        <div class="flex items-center space-x-4 bg-white border rounded-lg p-3 shadow-sm">
+          <img src="${a.avatar}" class="w-12 h-12 rounded-full border">
+          <div class="flex-1">
+            <p class="font-semibold text-gray-800">${a.name}</p>
+            <p class="text-sm text-gray-500">${a.class}</p>
+          </div>
+          <button id="connect-${index}" onclick="connectAlly(${index})" 
+            class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 text-sm rounded">
+            Connect
+          </button>
+        </div>
+      `).join("");
+
+      // Recommended Companies
+      recContainer.innerHTML = companies[careerClass]
+        .map(c => `
+          <div class="flex items-center space-x-4 border rounded-lg p-3 bg-gray-50 shadow-sm">
+            <img src="${c.logo}" alt="${c.name}" class="w-12 h-12 rounded">
+            <div class="flex-1">
+              <p class="font-semibold text-gray-800">${c.name}</p>
+            </div>
+            <a href="https://www.google.com/search?q=${encodeURIComponent(c.name)} careers" 
+              target="_blank" 
+              class="bg-green-600 hover:bg-green-700 text-white px-3 py-1 text-sm rounded">
+              Apply
+            </a>
+          </div>
+        `).join("");
+
+      // Personalized message
+      personalMessage.textContent = `Congratulations! You’ve embraced the "${careerClass}" journey. Build your network and explore career opportunities!`;
+    }
+
+    function connectAlly(index) {
+      const btn = document.getElementById(`connect-${index}`);
+      btn.textContent = "✔ Connected";
+      btn.classList.remove("bg-blue-600", "hover:bg-blue-700");
+      btn.classList.add("bg-gray-400", "cursor-not-allowed");
+      btn.disabled = true;
+    }
+  </script>
+</body>
+</html>
